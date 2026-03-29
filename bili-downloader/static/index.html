@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>B站视频终极下载器</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', sans-serif; background-color: #f4f5f7; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; width: 400px; }
+        h1 { color: #fb7299; margin-bottom: 20px; }
+        input { width: 80%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+        button { background-color: #00a1d6; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; transition: 0.3s; }
+        button:hover { background-color: #008eb7; }
+        #status { margin-top: 20px; color: #555; font-size: 14px; word-break: break-all; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Bili Downloader</h1>
+        <p>输入B站视频链接，一键下载到本地</p>
+        <input type="text" id="videoUrl" placeholder="例如：https://www.bilibili.com/video/BV1GJ411x7h7/">
+        <button onclick="startDownload()" id="dlBtn">开始下载</button>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        async function startDownload() {
+            const url = document.getElementById('videoUrl').value;
+            const statusDiv = document.getElementById('status');
+            const btn = document.getElementById('dlBtn');
+            
+            if (!url) { statusDiv.innerText = "❌ 请先输入链接呀！"; return; }
+            
+            btn.innerText = "下载中 (请看后台终端)...";
+            btn.disabled = true;
+            statusDiv.innerHTML = "正在奋力抓取和合并，请稍候...<br>(由于视频较大，可能需要几十秒，请留意黑色终端窗口的进度)";
+            
+            try {
+                const response = await fetch(`/download?url=${encodeURIComponent(url)}`);
+                const result = await response.json();
+                
+                if (result.status) {
+                    statusDiv.innerHTML = `✅ <b>${result.status}</b><br><br>文件名: <span style="color:#fb7299">${result.最终文件}</span><br><br>请在你的项目文件夹中查看！`;
+                } else {
+                    statusDiv.innerHTML = `❌ <b>出错了：</b><br>${result.error}`;
+                }
+            } catch (err) {
+                statusDiv.innerText = "❌ 网络请求失败，请检查后端是否运行。";
+            } finally {
+                btn.innerText = "开始下载";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
